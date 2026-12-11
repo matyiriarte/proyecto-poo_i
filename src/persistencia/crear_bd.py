@@ -30,6 +30,39 @@ def crear_tablas():
                 FOREIGN KEY (empleado_id) REFERENCES empleado(id)
             )
         """
+        sql_proyecto = """
+            CREATE TABLE IF NOT EXISTS proyecto (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nombre TEXT NOT NULL UNIQUE,
+                estado TEXT NOT NULL DEFAULT 'activo'
+                    CHECK (estado IN ('activo', 'cerrado'))
+            )
+        """
+        sql_asignacion = """
+            CREATE TABLE IF NOT EXISTS asignacion (
+                proyecto_id INTEGER NOT NULL,
+                empleado_id INTEGER NOT NULL,
+                PRIMARY KEY (proyecto_id, empleado_id),
+                FOREIGN KEY (proyecto_id) REFERENCES proyecto(id),
+                FOREIGN KEY (empleado_id) REFERENCES empleado(id)
+            )
+        """
+        sql_registro = """
+            CREATE TABLE IF NOT EXISTS registro_tiempo (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                empleado_id INTEGER NOT NULL,
+                proyecto_id INTEGER NOT NULL,
+                fecha TEXT NOT NULL,
+                horas REAL NOT NULL CHECK (horas > 0 AND horas <= 24),
+                descripcion TEXT NOT NULL,
+                estado TEXT NOT NULL DEFAULT 'pendiente'
+                    CHECK (estado IN ('pendiente', 'aprobado', 'rechazado')),
+                motivo_rechazo TEXT,
+                CHECK (estado <> 'rechazado' OR motivo_rechazo IS NOT NULL),
+                FOREIGN KEY (proyecto_id, empleado_id)
+                    REFERENCES asignacion(proyecto_id, empleado_id)
+            )
+        """
     else:
         sql_departamento = """
             CREATE TABLE IF NOT EXISTS departamento (
@@ -55,10 +88,47 @@ def crear_tablas():
                 FOREIGN KEY (empleado_id) REFERENCES empleado(id)
             )
         """
+        sql_proyecto = """
+            CREATE TABLE IF NOT EXISTS proyecto (
+                id INT PRIMARY KEY AUTO_INCREMENT,
+                nombre VARCHAR(80) NOT NULL UNIQUE,
+                estado VARCHAR(10) NOT NULL DEFAULT 'activo',
+                CHECK (estado IN ('activo', 'cerrado'))
+            )
+        """
+        sql_asignacion = """
+            CREATE TABLE IF NOT EXISTS asignacion (
+                proyecto_id INT NOT NULL,
+                empleado_id INT NOT NULL,
+                PRIMARY KEY (proyecto_id, empleado_id),
+                FOREIGN KEY (proyecto_id) REFERENCES proyecto(id),
+                FOREIGN KEY (empleado_id) REFERENCES empleado(id)
+            )
+        """
+        sql_registro = """
+            CREATE TABLE IF NOT EXISTS registro_tiempo (
+                id INT PRIMARY KEY AUTO_INCREMENT,
+                empleado_id INT NOT NULL,
+                proyecto_id INT NOT NULL,
+                fecha DATE NOT NULL,
+                horas DECIMAL(4,2) NOT NULL,
+                descripcion VARCHAR(200) NOT NULL,
+                estado VARCHAR(10) NOT NULL DEFAULT 'pendiente',
+                motivo_rechazo VARCHAR(200) NULL,
+                CHECK (horas > 0 AND horas <= 24),
+                CHECK (estado IN ('pendiente', 'aprobado', 'rechazado')),
+                CHECK (estado <> 'rechazado' OR motivo_rechazo IS NOT NULL),
+                FOREIGN KEY (proyecto_id, empleado_id)
+                    REFERENCES asignacion(proyecto_id, empleado_id)
+            )
+        """
 
     cursor.execute(sql_departamento)
     cursor.execute(sql_empleado)
     cursor.execute(sql_usuario)
+    cursor.execute(sql_proyecto)
+    cursor.execute(sql_asignacion)
+    cursor.execute(sql_registro)
     conexion.commit()
     conexion.close()
 
