@@ -27,6 +27,8 @@ def crear_tablas():
                 empleado_id INTEGER NOT NULL UNIQUE,
                 nombre_usuario TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
+                rol TEXT NOT NULL DEFAULT 'empleado'
+                    CHECK (rol IN ('admin', 'empleado')),
                 FOREIGN KEY (empleado_id) REFERENCES empleado(id)
             )
         """
@@ -58,9 +60,12 @@ def crear_tablas():
                 estado TEXT NOT NULL DEFAULT 'pendiente'
                     CHECK (estado IN ('pendiente', 'aprobado', 'rechazado')),
                 motivo_rechazo TEXT,
+                revisado_por INTEGER,
+                fecha_revision TEXT,
                 CHECK (estado <> 'rechazado' OR motivo_rechazo IS NOT NULL),
                 FOREIGN KEY (proyecto_id, empleado_id)
-                    REFERENCES asignacion(proyecto_id, empleado_id)
+                    REFERENCES asignacion(proyecto_id, empleado_id),
+                FOREIGN KEY (revisado_por) REFERENCES usuario(id)
             )
         """
     else:
@@ -85,6 +90,8 @@ def crear_tablas():
                 empleado_id INT NOT NULL UNIQUE,
                 nombre_usuario VARCHAR(40) NOT NULL UNIQUE,
                 password_hash VARCHAR(100) NOT NULL,
+                rol VARCHAR(10) NOT NULL DEFAULT 'empleado',
+                CHECK (rol IN ('admin', 'empleado')),
                 FOREIGN KEY (empleado_id) REFERENCES empleado(id)
             )
         """
@@ -115,11 +122,14 @@ def crear_tablas():
                 descripcion VARCHAR(200) NOT NULL,
                 estado VARCHAR(10) NOT NULL DEFAULT 'pendiente',
                 motivo_rechazo VARCHAR(200) NULL,
+                revisado_por INT NULL,
+                fecha_revision DATETIME NULL,
                 CHECK (horas > 0 AND horas <= 24),
                 CHECK (estado IN ('pendiente', 'aprobado', 'rechazado')),
                 CHECK (estado <> 'rechazado' OR motivo_rechazo IS NOT NULL),
                 FOREIGN KEY (proyecto_id, empleado_id)
-                    REFERENCES asignacion(proyecto_id, empleado_id)
+                    REFERENCES asignacion(proyecto_id, empleado_id),
+                FOREIGN KEY (revisado_por) REFERENCES usuario(id)
             )
         """
 

@@ -2,7 +2,8 @@
 from dominio.registro_tiempo import RegistroTiempo
 from persistencia.conexion import abrir_conexion, obtener_marcador
 
-COLUMNAS = "id, empleado_id, proyecto_id, fecha, horas, descripcion, estado, motivo_rechazo"
+COLUMNAS = ("id, empleado_id, proyecto_id, fecha, horas, descripcion, estado, motivo_rechazo, "
+            "revisado_por, fecha_revision")
 
 
 class RegistroTiempoDAO:
@@ -10,9 +11,12 @@ class RegistroTiempoDAO:
     def _a_objeto(fila):
         # Convierte una fila en objeto. str() y float() igualan los tipos de
         # ambos motores: MySQL devuelve date y Decimal; SQLite, texto y float.
-        id_reg, empleado_id, proyecto_id, fecha, horas, descripcion, estado, motivo = fila
+        (id_reg, empleado_id, proyecto_id, fecha, horas, descripcion, estado, motivo,
+         revisado_por, fecha_revision) = fila
+        if fecha_revision is not None:
+            fecha_revision = str(fecha_revision)  # MySQL devuelve datetime; SQLite, texto
         return RegistroTiempo(empleado_id, proyecto_id, str(fecha), float(horas),
-                              descripcion, estado, motivo, id=id_reg)
+                              descripcion, estado, motivo, revisado_por, fecha_revision, id=id_reg)
 
     @staticmethod
     def _consultar(sql, parametros=()):
@@ -77,14 +81,16 @@ class RegistroTiempoDAO:
         sql = f"""
             UPDATE registro_tiempo
             SET fecha = {m}, horas = {m}, descripcion = {m},
-                estado = {m}, motivo_rechazo = {m}
+                estado = {m}, motivo_rechazo = {m},
+                revisado_por = {m}, fecha_revision = {m}
             WHERE id = {m}
         """
         conexion = abrir_conexion()
         try:
             cursor = conexion.cursor()
             cursor.execute(sql, (registro.fecha, registro.horas, registro.descripcion,
-                                 registro.estado, registro.motivo_rechazo, registro.id))
+                                 registro.estado, registro.motivo_rechazo,
+                                 registro.revisado_por, registro.fecha_revision, registro.id))
             conexion.commit()
             return cursor.rowcount
         finally:

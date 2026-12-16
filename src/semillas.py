@@ -115,6 +115,10 @@ def sembrar_proyectos(empleados):
 
 
 def sembrar_registros(proyectos, empleados):
+    # Las decisiones de prueba las toma la cuenta admin; sin ella, los registros quedan pendientes
+    admin = UsuarioDAO.buscar_por_nombre("admin")
+    if admin is None:
+        print("  Sin cuenta admin: los registros de prueba quedan pendientes.")
     creados = 0
     for nombre_proy, correo, fecha, horas, descripcion, decision, motivo in REGISTROS:
         proyecto = proyectos[nombre_proy]
@@ -127,11 +131,11 @@ def sembrar_registros(proyectos, empleados):
             continue
         registro = RegistroTiempoDAO.insertar(
             RegistroTiempo(id_empleado, proyecto.id, fecha, horas, descripcion))
-        if decision == "aprobar":
-            registro.aprobar()
-        elif decision == "rechazar":
-            registro.rechazar(motivo)
-        if decision:
+        if admin is not None and decision == "aprobar":
+            registro.aprobar(admin.id)
+        elif admin is not None and decision == "rechazar":
+            registro.rechazar(motivo, admin.id)
+        if admin is not None and decision:
             RegistroTiempoDAO.actualizar(registro)
         creados += 1
     print(f"Registros de horas: {creados} creados.")

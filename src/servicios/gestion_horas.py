@@ -84,14 +84,14 @@ def _revisar(usuario, registro_id):
 
 def aprobar_registro(usuario, registro_id):
     registro = _revisar(usuario, registro_id)
-    registro.aprobar()  # el dominio exige que esté pendiente
+    registro.aprobar(usuario.id)  # el dominio exige que esté pendiente y guarda revisor y fecha
     RegistroTiempoDAO.actualizar(registro)
     return registro
 
 
 def rechazar_registro(usuario, registro_id, motivo):
     registro = _revisar(usuario, registro_id)
-    registro.rechazar(motivo)  # el dominio exige motivo y estado pendiente
+    registro.rechazar(motivo, usuario.id)  # exige motivo y estado pendiente; guarda revisor y fecha
     RegistroTiempoDAO.actualizar(registro)
     return registro
 

@@ -1,5 +1,5 @@
 # src/dominio/registro_tiempo.py
-from datetime import date
+from datetime import date, datetime
 
 
 class RegistroTiempo:
@@ -14,7 +14,8 @@ class RegistroTiempo:
     MAX_MOTIVO = 200
 
     def __init__(self, empleado_id, proyecto_id, fecha, horas, descripcion,
-                 estado=PENDIENTE, motivo_rechazo=None, id=None):
+                 estado=PENDIENTE, motivo_rechazo=None, revisado_por=None,
+                 fecha_revision=None, id=None):
         self.id = id
         self.empleado_id = self.validar_id(empleado_id, "empleado")
         self.proyecto_id = self.validar_id(proyecto_id, "proyecto")
@@ -25,6 +26,9 @@ class RegistroTiempo:
             raise ValueError("Estado inválido.")
         self._estado = estado
         self._motivo_rechazo = motivo_rechazo
+        # Última decisión: quién la tomó (id del usuario) y cuándo
+        self._revisado_por = revisado_por
+        self._fecha_revision = fecha_revision
 
     # ---------- validaciones ----------
     @staticmethod
@@ -100,18 +104,32 @@ class RegistroTiempo:
     def motivo_rechazo(self):
         return self._motivo_rechazo
 
+    @property
+    def revisado_por(self):
+        return self._revisado_por
+
+    @property
+    def fecha_revision(self):
+        return self._fecha_revision
+
+    def _registrar_revision(self, revisor_id):
+        self._revisado_por = self.validar_id(revisor_id, "revisor")
+        self._fecha_revision = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
     # ---------- reglas del negocio ----------
-    def aprobar(self):
+    def aprobar(self, revisor_id):
         if self.estado != RegistroTiempo.PENDIENTE:
             raise ValueError("Solo se pueden aprobar registros pendientes.")
+        self._registrar_revision(revisor_id)
         self._estado = RegistroTiempo.APROBADO
         self._motivo_rechazo = None
 
-    def rechazar(self, motivo):
+    def rechazar(self, motivo, revisor_id):
         if self.estado != RegistroTiempo.PENDIENTE:
             raise ValueError("Solo se pueden rechazar registros pendientes.")
-        self._motivo_rechazo = self.validar_texto(
-            motivo, self.MIN_MOTIVO, self.MAX_MOTIVO, "El motivo del rechazo")
+        motivo = self.validar_texto(motivo, self.MIN_MOTIVO, self.MAX_MOTIVO, "El motivo del rechazo")
+        self._registrar_revision(revisor_id)
+        self._motivo_rechazo = motivo
         self._estado = RegistroTiempo.RECHAZADO
 
     def corregir(self, fecha, horas, descripcion):
