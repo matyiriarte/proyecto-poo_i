@@ -110,7 +110,8 @@ def eliminar_empleado():
         filas = EmpleadoDAO.eliminar(empleado.id)
     except ERRORES_INTEGRIDAD:
         logger.exception("Restricción de BD al eliminar empleado.")
-        print("No se puede eliminar: el empleado tiene una cuenta de usuario.")
+        print("No se puede eliminar: el empleado tiene cuenta de usuario, proyectos asignados "
+              "o registros de horas. Se conservan para no perder el historial.")
         return
     if filas == 1:
         print("Empleado eliminado.")

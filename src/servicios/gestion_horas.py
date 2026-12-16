@@ -1,20 +1,12 @@
-# src/servicios/gestion_horas.py
-# Reglas de negocio y permisos de la Unidad 4.
-# Cada función recibe el usuario que inició sesión y comprueba, EN CADA
-# operación, sus permisos y el estado actual del proyecto (leído de la BD).
 from dominio.proyecto import Proyecto
 from dominio.registro_tiempo import RegistroTiempo
 from persistencia.empleado_dao import EmpleadoDAO
 from persistencia.proyecto_dao import ProyectoDAO
 from persistencia.registro_tiempo_dao import RegistroTiempoDAO
+from servicios.permisos import exigir_admin, exigir_sesion
 
 
 # ---------- comprobaciones reutilizables ----------
-def exigir_admin(usuario):
-    if usuario is None or not usuario.es_admin:
-        raise PermissionError("Solo el administrador puede realizar esta operación.")
-
-
 def obtener_proyecto_abierto(proyecto_id):
     proyecto = ProyectoDAO.buscar_por_id(proyecto_id)
     if proyecto is None:
@@ -31,6 +23,18 @@ def obtener_registro(registro_id):
 
 
 # ---------- proyectos (administrador) ----------
+def listar_proyectos(usuario):
+    exigir_admin(usuario)
+    return ProyectoDAO.listar()
+
+
+def empleados_asignados(usuario, proyecto_id):
+    exigir_admin(usuario)
+    if ProyectoDAO.buscar_por_id(proyecto_id) is None:
+        raise ValueError("No existe un proyecto con ese ID.")
+    return ProyectoDAO.listar_empleados(proyecto_id)
+
+
 def crear_proyecto(usuario, nombre):
     exigir_admin(usuario)
     return ProyectoDAO.insertar(Proyecto(nombre))
@@ -48,6 +52,7 @@ def asignar_empleado(usuario, proyecto_id, empleado_id):
 
 # ---------- proceso existente: registrar horas (empleado) ----------
 def registrar_horas(usuario, proyecto_id, fecha, horas, descripcion):
+    exigir_sesion(usuario)
     proyecto = obtener_proyecto_abierto(proyecto_id)
     # Siempre se usa el empleado de la sesión: nadie registra horas por otro
     if not ProyectoDAO.esta_asignado(proyecto.id, usuario.empleado_id):
@@ -57,10 +62,12 @@ def registrar_horas(usuario, proyecto_id, fecha, horas, descripcion):
 
 
 def mis_registros(usuario):
+    exigir_sesion(usuario)
     return RegistroTiempoDAO.listar_por_empleado(usuario.empleado_id)
 
 
 def mis_proyectos(usuario):
+    exigir_sesion(usuario)
     return [p for p in ProyectoDAO.listar()
             if ProyectoDAO.esta_asignado(p.id, usuario.empleado_id)]
 
@@ -97,6 +104,7 @@ def rechazar_registro(usuario, registro_id, motivo):
 
 
 def corregir_registro(usuario, registro_id, fecha, horas, descripcion):
+    exigir_sesion(usuario)
     registro = obtener_registro(registro_id)
     if registro.empleado_id != usuario.empleado_id:
         raise PermissionError("Solo puedes corregir tus propios registros.")

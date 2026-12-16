@@ -21,9 +21,10 @@ def main():
     if usuario_actual is None:  # Sin cuenta válida, el menú no se abre
         print("Hasta luego.")
         return
-    menu_principal()
+    menu_principal(usuario_actual)
     usuario_actual = None
 
 
 if __name__ == "__main__":
+    main()
     main()
