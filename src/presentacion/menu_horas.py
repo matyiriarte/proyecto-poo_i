@@ -1,5 +1,3 @@
-# src/presentacion/menu_horas.py
-# Opciones del empleado: su ficha, registrar horas, consultar y corregir sus registros.
 from persistencia.empleado_dao import EmpleadoDAO
 from presentacion.comun import (ejecutar, solicitar_descripcion, solicitar_fecha,
                                 solicitar_horas)
