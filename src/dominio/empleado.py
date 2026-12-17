@@ -1,4 +1,3 @@
-# src/dominio/empleado.py
 from dominio.departamento import Departamento
 
 

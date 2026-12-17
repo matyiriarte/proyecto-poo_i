@@ -6,6 +6,7 @@ from persistencia.conexion import ERRORES_INTEGRIDAD, ERRORES_OPERACION
 from persistencia.empleado_dao import EmpleadoDAO
 from presentacion.menu_empleado import solicitar_id
 from servicios.autenticacion import autenticar, registrar_usuario
+from servicios.permisos import exigir_admin
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,8 @@ def solicitar_clave_nueva():
         return clave
 
 
-def crear_cuenta():
+def crear_cuenta(usuario_actual):
+    exigir_admin(usuario_actual)  # se revisa antes de pedir datos
     empleado_id = solicitar_id("ID del empleado dueño de la cuenta: ")
     if EmpleadoDAO.buscar_por_id(empleado_id) is None:
         print("No existe un empleado con ese ID.")
@@ -69,7 +71,7 @@ def crear_cuenta():
     nombre = solicitar_nombre_usuario()
     clave = solicitar_clave_nueva()
     try:
-        usuario = registrar_usuario(nombre, clave, empleado_id)
+        usuario = registrar_usuario(usuario_actual, nombre, clave, empleado_id)
     except ValueError as error:
         print(f"No se pudo crear la cuenta: {error}")
     except ERRORES_INTEGRIDAD:
@@ -89,7 +91,7 @@ def menu_inicio():
     intentos = 0
     while True:
         print("\n=== ECOTECH · ACCESO ===")
-        print("1. Iniciar sesión\n2. Crear cuenta\n0. Salir")
+        print("1. Iniciar sesión\n0. Salir")
         opcion = input("Opción: ").strip()
 
         if opcion == "1":
@@ -101,9 +103,7 @@ def menu_inicio():
                 print("Demasiados intentos fallidos. Vuelve a ejecutar el programa.")
                 return None
             print(f"Intentos restantes: {MAX_INTENTOS - intentos}")
-        elif opcion == "2":
-            crear_cuenta()
         elif opcion == "0":
             return None
         else:
-            print("Elige 0, 1 o 2.")
+            print("Elige 0 o 1.")

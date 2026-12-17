@@ -1,4 +1,3 @@
-# src/dominio/departamento.py
 class Departamento:
     MIN_NOMBRE = 2
     MAX_NOMBRE = 80
