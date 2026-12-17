@@ -2,6 +2,7 @@ from presentacion.comun import ejecutar
 from presentacion.menu_departamento import menu_departamentos
 from presentacion.menu_empleado import menu_empleados
 from presentacion.menu_horas import menu_empleado_sesion
+from presentacion.menu_indicadores import actualizar_uf, ver_uf
 from presentacion.menu_proyectos import menu_proyectos, menu_revision
 from presentacion.menu_reportes import menu_reportes
 from presentacion.menu_usuario import crear_cuenta
@@ -19,7 +20,7 @@ def menu_administrador(usuario):
         print(f"\n=== ECOTECH · {usuario.nombre_usuario} (administrador) ===")
         print("1. Empleados\n2. Departamentos\n3. Reportes")
         print("4. Proyectos, resumen y cierre\n5. Revisión de horas\n6. Crear cuenta de usuario")
-        print("0. Cerrar sesión")
+        print("7. Ver UF guardada\n8. Actualizar UF desde la API\n0. Cerrar sesión")
         opcion = input("Opción: ").strip()
 
         if opcion == "1":
@@ -34,10 +35,14 @@ def menu_administrador(usuario):
             ejecutar(menu_revision, usuario)
         elif opcion == "6":
             ejecutar(crear_cuenta, usuario)
+        elif opcion == "7":
+            ejecutar(ver_uf, usuario)
+        elif opcion == "8":
+            ejecutar(actualizar_uf, usuario)
         elif opcion == "0":
             break
         else:
-            print("Elige una opción del 0 al 6.")
+            print("Elige una opción del 0 al 8.")
 
 
 def menu_principal(usuario_actual):

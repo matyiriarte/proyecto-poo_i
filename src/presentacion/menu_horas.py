@@ -2,6 +2,7 @@ from persistencia.empleado_dao import EmpleadoDAO
 from presentacion.comun import (ejecutar, solicitar_descripcion, solicitar_fecha,
                                 solicitar_horas)
 from presentacion.menu_empleado import solicitar_id
+from presentacion.menu_indicadores import ver_uf
 from servicios import gestion_horas
 from servicios.permisos import exigir_sesion
 
@@ -75,7 +76,7 @@ def menu_empleado_sesion(usuario):
     while True:
         print(f"\n=== ECOTECH · {usuario.nombre_usuario} (empleado) ===")
         print("1. Mi ficha\n2. Registrar horas\n3. Mis registros (estado y motivo)")
-        print("4. Corregir registro rechazado\n0. Cerrar sesión")
+        print("4. Corregir registro rechazado\n5. Ver UF\n0. Cerrar sesión")
         opcion = input("Opción: ").strip()
 
         if opcion == "1":
@@ -86,8 +87,9 @@ def menu_empleado_sesion(usuario):
             ejecutar(ver_mis_registros, usuario)
         elif opcion == "4":
             ejecutar(corregir_registro, usuario)
+        elif opcion == "5":
+            ejecutar(ver_uf, usuario)
         elif opcion == "0":
             break
         else:
-            print("Elige una opción del 0 al 4.")
-            
+            print("Elige una opción del 0 al 5.")

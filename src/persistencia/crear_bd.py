@@ -68,6 +68,14 @@ def crear_tablas():
                 FOREIGN KEY (revisado_por) REFERENCES usuario(id)
             )
         """
+        sql_indicador = """
+            CREATE TABLE IF NOT EXISTS indicador (
+                codigo TEXT NOT NULL CHECK (codigo IN ('uf')),
+                fecha TEXT NOT NULL,
+                valor REAL NOT NULL CHECK (valor > 0),
+                PRIMARY KEY (codigo, fecha)
+            )
+        """
     else:
         sql_departamento = """
             CREATE TABLE IF NOT EXISTS departamento (
@@ -132,6 +140,16 @@ def crear_tablas():
                 FOREIGN KEY (revisado_por) REFERENCES usuario(id)
             )
         """
+        sql_indicador = """
+            CREATE TABLE IF NOT EXISTS indicador (
+                codigo VARCHAR(10) NOT NULL,
+                fecha CHAR(10) NOT NULL,
+                valor DOUBLE NOT NULL,
+                PRIMARY KEY (codigo, fecha),
+                CHECK (codigo IN ('uf')),
+                CHECK (valor > 0)
+            )
+        """
 
     cursor.execute(sql_departamento)
     cursor.execute(sql_empleado)
@@ -139,6 +157,7 @@ def crear_tablas():
     cursor.execute(sql_proyecto)
     cursor.execute(sql_asignacion)
     cursor.execute(sql_registro)
+    cursor.execute(sql_indicador)
     conexion.commit()
     conexion.close()
 
