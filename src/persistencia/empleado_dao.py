@@ -1,4 +1,3 @@
-# src/persistencia/empleado_dao.py
 from dominio.departamento import Departamento
 from dominio.empleado import Empleado
 from persistencia.conexion import abrir_conexion, obtener_marcador

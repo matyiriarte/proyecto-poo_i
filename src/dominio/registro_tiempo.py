@@ -1,4 +1,3 @@
-# src/dominio/registro_tiempo.py
 from datetime import date, datetime
 
 

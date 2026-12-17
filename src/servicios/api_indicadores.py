@@ -1,4 +1,3 @@
-
 import requests
 
 from dominio.indicador import Indicador

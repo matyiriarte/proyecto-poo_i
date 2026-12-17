@@ -1,4 +1,4 @@
-# src/persistencia/registro_tiempo_dao.py
+
 from dominio.registro_tiempo import RegistroTiempo
 from persistencia.conexion import abrir_conexion, obtener_marcador
 

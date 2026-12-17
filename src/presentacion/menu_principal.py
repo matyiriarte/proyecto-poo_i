@@ -51,4 +51,4 @@ def menu_principal(usuario_actual):
         menu_administrador(usuario_actual)
     else:
         menu_empleado_sesion(usuario_actual)
-    print("Sesión cerrada.")
+    print("Sesión cerrada.")    

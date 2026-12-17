@@ -1,5 +1,3 @@
-# src/persistencia/indicador_dao.py
-# Respaldo local de la API: una fila por código y fecha (PK compuesta).
 from dominio.indicador import Indicador
 from persistencia.conexion import abrir_conexion, obtener_marcador
 
